@@ -1,14 +1,19 @@
+
 <?php
 
-$host = getenv('DB_HOST');
-$db = getenv('DB_NAME');
-$user = getenv('DB_USER');
-$pass = getenv('DB_PASSWORD');
-$port = getenv('DB_PORT');
+$database_url = getenv('DATABASE_URL');
+
+$url = parse_url($database_url);
+
+$host = $url['host'];
+$port = $url['port'] ?? 5432;
+$db = ltrim($url['path'], '/');
+$user = urldecode($url['user']);
+$pass = urldecode($url['pass']);
 
 try {
     $conn = new PDO(
-        "pgsql:host=$host;port=$port;dbname=$db",
+        "pgsql:host=$host;port=$port;dbname=$db;sslmode=require",
         $user,
         $pass
     );
